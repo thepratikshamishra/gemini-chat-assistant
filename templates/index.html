@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Chat Assistant</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Gemini Chat Assistant</h1>
+        <p>Conversation memory + real-time Google Search grounding</p>
+      </div>
+    </div>
+    <button id="resetBtn" class="ghost-btn">New Chat</button>
+  </header>
+
+  {% if not configured %}
+  <div class="warning-banner">
+    ⚠️ <strong>GEMINI_API_KEY</strong> is not set. Add it to a <code>.env</code> file
+    (see README) and restart the app to enable the assistant.
+  </div>
+  {% endif %}
+
+  <main class="chat-window" id="chatWindow">
+    {% if not history %}
+    <div class="empty-state">
+      <p>Ask me anything — including things that need up-to-date info, like:</p>
+      <ul>
+        <li>"What's the current price of Bitcoin?"</li>
+        <li>"What's the weather in Mumbai right now?"</li>
+        <li>"Who won the latest cricket match?"</li>
+      </ul>
+    </div>
+    {% endif %}
+    {% for turn in history %}
+      <div class="bubble {{ 'user' if turn.role == 'user' else 'assistant' }}">
+        <div class="bubble-role">{{ 'You' if turn.role == 'user' else 'Gemini' }}</div>
+        <div class="bubble-text">{{ turn.text }}</div>
+      </div>
+    {% endfor %}
+  </main>
+
+  <form class="composer" id="composerForm">
+    <textarea id="messageInput" placeholder="Type a message..." maxlength="4000" rows="1"></textarea>
+    <button type="submit" id="sendBtn">Send</button>
+  </form>
+  <p id="errorMsg" class="error-msg"></p>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
